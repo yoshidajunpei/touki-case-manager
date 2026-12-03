@@ -18,8 +18,8 @@ import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.transaction.annotation.Transactional;
 
-/** デモデータ入りの PostgreSQL（Testcontainers）で、画面とAPIの振る舞いを確認する。 */
-@SpringBootTest(properties = "app.seed-demo-data=true")
+/** docs/db の DDL・DML で初期化した PostgreSQL（Testcontainers）で、画面とAPIの振る舞いを確認する。 */
+@SpringBootTest
 @AutoConfigureMockMvc
 @Import(TestcontainersConfiguration.class)
 @Transactional

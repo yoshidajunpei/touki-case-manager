@@ -7,19 +7,14 @@ spring:
     password: ${DB_PASSWORD:touki}
   jpa:
     hibernate:
+      # テーブルは docs/db/ddl の DDL で作成する。JPA は定義が一致しているかの確認のみ行う
       ddl-auto: validate
     open-in-view: false
     properties:
       hibernate:
         default_batch_fetch_size: 50
-  flyway:
-    enabled: true
   thymeleaf:
     cache: false
-
-app:
-  # true のとき、起動時にデモ用ユーザーと案件データを投入する（データが空の場合のみ）
-  seed-demo-data: ${SEED_DEMO_DATA:false}
 
 management:
   endpoints:

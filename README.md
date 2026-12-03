@@ -46,8 +46,9 @@
   一覧では `@EntityGraph` で担当者を一緒に取得し、書類の件数は `hibernate.default_batch_fetch_size` によって IN 句でまとめて読み込んでいます。
 - **楽観ロック**
   `@Version` により、複数の担当者が同時に同じ案件を更新した場合の上書きを防いでいます。
-- **スキーマを Flyway で管理**
-  テーブル定義はマイグレーションファイルで管理し、JPA からは `validate` のみ行います。
+- **DB は DDL / DML の SQL ファイルで管理**
+  テーブル定義（DDL）と初期データ（DML）は [`docs/db`](docs/db) の SQL ファイルを正とし、アプリはテーブルを作りません（JPA は `validate` で定義の一致を確認するだけ）。
+  DB の変更をアプリから切り離して管理する、業務システムの現場で一般的な運用に合わせています。ローカル環境とテストのどちらも、同じ DDL → DML で DB を初期化します。
 
 ## 技術構成
 
@@ -56,8 +57,7 @@
 | 言語 | Java 21 |
 | フレームワーク | Spring Boot 3.5（Spring MVC / Spring Data JPA / Spring Security / Validation） |
 | 画面 | Thymeleaf、CSS（フレームワーク不使用） |
-| DB | PostgreSQL 17 |
-| マイグレーション | Flyway |
+| DB | PostgreSQL 17（DDL / DML は `docs/db` で管理） |
 | テスト | JUnit 5、AssertJ、Spring MockMvc、Spring Security Test、Testcontainers |
 | インフラ | Docker / Docker Compose、GitHub Actions（CI） |
 
@@ -68,7 +68,11 @@ src/main/java/io/github/yoshidajunpei/touki
 ├── service/      ユースケース（登録・更新・ステータス変更・検索・ダッシュボード集計）
 ├── web/          Controller、フォーム、CSV 出力
 ├── security/     認証・認可の設定
-└── config/       Clock、デモデータ投入
+└── config/       Clock の設定
+
+docs/db
+├── ddl/touki-ddl.sql   テーブル定義
+└── dml/touki-dml.sql   デモデータ（ユーザー2名・案件23件）
 ```
 
 ## 動かし方
@@ -78,11 +82,11 @@ src/main/java/io/github/yoshidajunpei/touki
 ### ローカル起動
 
 ```bash
-# 1. PostgreSQL 17 を起動
+# 1. PostgreSQL 17 を起動（初回は docs/db の DDL → DML が自動で実行される）
 docker compose up -d db
 
-# 2. アプリを起動（local プロファイルでデモ用のユーザーと案件データを投入）
-mvn spring-boot:run -Dspring-boot.run.profiles=local
+# 2. アプリを起動
+mvn spring-boot:run
 ```
 
 http://localhost:8080 を開き、以下のアカウントでログインしてください。
@@ -93,7 +97,7 @@ http://localhost:8080 を開き、以下のアカウントでログインして�
 | 事務員 | `jimuin` | `password` |
 
 ※ デモデータの人名・会社名はすべて架空のものです。データは PostgreSQL に保存されるため、アプリを再起動しても残ります。
-初期状態に戻したいときは `docker compose down -v` で DB ごと削除してください。
+初期状態に戻したいときは `docker compose down -v` で DB ごと削除し、もう一度 `docker compose up -d db` を実行してください（DDL・DML が再実行されます）。
 
 ### アプリも含めてすべて Docker で起動
 
@@ -107,7 +111,7 @@ docker compose up --build
 mvn test
 ```
 
-テストは [Testcontainers](https://testcontainers.com/) で PostgreSQL 17 のコンテナを自動起動し、本番と同じ DB で実行します（Docker が起動している必要があります）。
+テストは [Testcontainers](https://testcontainers.com/) で PostgreSQL 17 のコンテナを自動起動し、`docs/db` の DDL・DML で初期化した DB で実行します（Docker が起動している必要があります）。
 
 ## 今後の予定
 

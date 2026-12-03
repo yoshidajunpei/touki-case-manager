@@ -5,10 +5,16 @@ services:
       POSTGRES_DB: touki
       POSTGRES_USER: touki
       POSTGRES_PASSWORD: touki
+      # CURRENT_DATE を日本時間で扱う（DMLの日付計算とアプリの日付を揃えるため）
+      TZ: Asia/Tokyo
+      PGTZ: Asia/Tokyo
     ports:
       - "5432:5432"
     volumes:
       - pgdata:/var/lib/postgresql/data
+      # DBが空のとき（初回起動時）だけ、ファイル名順に DDL → DML を実行する
+      - ./docs/db/ddl/touki-ddl.sql:/docker-entrypoint-initdb.d/01_touki-ddl.sql:ro
+      - ./docs/db/dml/touki-dml.sql:/docker-entrypoint-initdb.d/02_touki-dml.sql:ro
 
   app:
     build: .
@@ -18,7 +24,6 @@ services:
       DB_URL: jdbc:postgresql://db:5432/touki
       DB_USER: touki
       DB_PASSWORD: touki
-      SEED_DEMO_DATA: "true"
     ports:
       - "8080:8080"
 

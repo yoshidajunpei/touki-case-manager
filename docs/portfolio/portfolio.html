@@ -92,7 +92,7 @@
     </p>
     <div class="tags">
       <span class="tag">Java 21</span><span class="tag">Spring Boot 3.5</span><span class="tag">PostgreSQL 17</span>
-      <span class="tag">Spring Security</span><span class="tag">Thymeleaf</span><span class="tag">Flyway</span>
+      <span class="tag">Spring Security</span><span class="tag">Thymeleaf</span><span class="tag">Spring Data JPA</span>
       <span class="tag">Testcontainers</span><span class="tag">Docker</span><span class="tag">GitHub Actions</span>
     </div>
     <div class="author">
@@ -207,7 +207,7 @@
         <tr><th>言語</th><td>Java 21</td></tr>
         <tr><th>フレームワーク</th><td>Spring Boot 3.5（Spring MVC / Spring Data JPA / Spring Security / Bean Validation）</td></tr>
         <tr><th>画面</th><td>Thymeleaf、CSS（フレームワーク不使用、スマホ表示対応）</td></tr>
-        <tr><th>DB</th><td>PostgreSQL 17、Flyway によるマイグレーション管理</td></tr>
+        <tr><th>DB</th><td>PostgreSQL 17。テーブル定義（DDL）と初期データ（DML）を SQL ファイルで管理し、ローカル・テストとも同じ SQL で初期化</td></tr>
         <tr><th>テスト</th><td>JUnit 5、AssertJ、MockMvc、Spring Security Test、Testcontainers（本番と同じ PostgreSQL で実行）</td></tr>
         <tr><th>インフラ・CI</th><td>Docker / Docker Compose、GitHub Actions（push のたびに自動テスト）</td></tr>
       </table>
