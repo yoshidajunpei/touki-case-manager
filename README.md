@@ -56,9 +56,9 @@
 | 言語 | Java 21 |
 | フレームワーク | Spring Boot 3.5（Spring MVC / Spring Data JPA / Spring Security / Validation） |
 | 画面 | Thymeleaf、CSS（フレームワーク不使用） |
-| DB | PostgreSQL 17（デモ・テストは H2） |
+| DB | PostgreSQL 17 |
 | マイグレーション | Flyway |
-| テスト | JUnit 5、AssertJ、Spring MockMvc、Spring Security Test |
+| テスト | JUnit 5、AssertJ、Spring MockMvc、Spring Security Test、Testcontainers |
 | インフラ | Docker / Docker Compose、GitHub Actions（CI） |
 
 ```
@@ -73,12 +73,16 @@ src/main/java/io/github/yoshidajunpei/touki
 
 ## 動かし方
 
-### デモモード（PostgreSQL 不要）
+必要なもの：Java 21、Maven、Docker（PostgreSQL をコンテナで起動します）
 
-インメモリDBで起動し、デモ用のユーザーと案件データを自動投入します。
+### ローカル起動
 
 ```bash
-mvn spring-boot:run -Dspring-boot.run.profiles=demo
+# 1. PostgreSQL 17 を起動
+docker compose up -d db
+
+# 2. アプリを起動（local プロファイルでデモ用のユーザーと案件データを投入）
+mvn spring-boot:run -Dspring-boot.run.profiles=local
 ```
 
 http://localhost:8080 を開き、以下のアカウントでログインしてください。
@@ -88,9 +92,10 @@ http://localhost:8080 を開き、以下のアカウントでログインして�
 | 司法書士 | `shihoshoshi` | `password` |
 | 事務員 | `jimuin` | `password` |
 
-※ デモデータの人名・会社名はすべて架空のものです。
+※ デモデータの人名・会社名はすべて架空のものです。データは PostgreSQL に保存されるため、アプリを再起動しても残ります。
+初期状態に戻したいときは `docker compose down -v` で DB ごと削除してください。
 
-### Docker Compose（PostgreSQL）
+### アプリも含めてすべて Docker で起動
 
 ```bash
 docker compose up --build
@@ -101,6 +106,8 @@ docker compose up --build
 ```bash
 mvn test
 ```
+
+テストは [Testcontainers](https://testcontainers.com/) で PostgreSQL 17 のコンテナを自動起動し、本番と同じ DB で実行します（Docker が起動している必要があります）。
 
 ## 今後の予定
 

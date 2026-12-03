@@ -1,0 +1,5 @@
+# ローカル開発用プロファイル。compose.yaml の PostgreSQL に接続し、デモデータを投入する。
+#   docker compose up -d db
+#   mvn spring-boot:run -Dspring-boot.run.profiles=local
+app:
+  seed-demo-data: true

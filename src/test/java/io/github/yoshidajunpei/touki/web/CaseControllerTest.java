@@ -6,21 +6,22 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
+import io.github.yoshidajunpei.touki.TestcontainersConfiguration;
 import io.github.yoshidajunpei.touki.domain.CaseFile;
 import io.github.yoshidajunpei.touki.repository.CaseFileRepository;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.context.annotation.Import;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.security.test.context.support.WithMockUser;
-import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.transaction.annotation.Transactional;
 
-/** デモデータ入りのインメモリDBで、画面とAPIの振る舞いを確認する。 */
-@SpringBootTest
+/** デモデータ入りの PostgreSQL（Testcontainers）で、画面とAPIの振る舞いを確認する。 */
+@SpringBootTest(properties = "app.seed-demo-data=true")
 @AutoConfigureMockMvc
-@ActiveProfiles("demo")
+@Import(TestcontainersConfiguration.class)
 @Transactional
 class CaseControllerTest {
 
