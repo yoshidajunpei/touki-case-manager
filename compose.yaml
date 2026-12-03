@@ -1,0 +1,26 @@
+services:
+  db:
+    image: postgres:17
+    environment:
+      POSTGRES_DB: touki
+      POSTGRES_USER: touki
+      POSTGRES_PASSWORD: touki
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+
+  app:
+    build: .
+    depends_on:
+      - db
+    environment:
+      DB_URL: jdbc:postgresql://db:5432/touki
+      DB_USER: touki
+      DB_PASSWORD: touki
+      SEED_DEMO_DATA: "true"
+    ports:
+      - "8080:8080"
+
+volumes:
+  pgdata:

@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="ja" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(${existing == null} ? '新規登録' : '案件の編集')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: header(${existing == null} ? 'new' : 'cases')}"></header>
+<main class="container narrow">
+    <a th:href="${existing == null} ? @{/cases} : @{/cases/{id}(id=${existing.id})}" class="back">← 戻る</a>
+    <h1 th:text="${existing == null} ? '案件の新規登録' : '案件の編集'">案件の新規登録</h1>
+
+    <form th:action="${existing == null} ? @{/cases} : @{/cases/{id}(id=${existing.id})}" th:object="${form}" method="post" class="panel stack form">
+        <div class="flash ng" th:if="${#fields.hasErrors('*')}">入力内容を確認してください</div>
+
+        <label><span>登記の種別 <em>必須</em></span>
+            <select th:field="*{caseType}" id="caseType" th:disabled="${existing != null}">
+                <option value="">選択してください</option>
+                <option th:each="t : ${caseTypes}" th:value="${t}" th:text="${t.label}"></option>
+            </select>
+            <small class="muted" th:if="${existing == null}">種別に応じて必要書類チェックリストが自動で作成されます（登録後は変更できません）</small>
+            <span class="err" th:errors="*{caseType}"></span>
+        </label>
+
+        <label><span>件名 <em>必須</em></span>
+            <input type="text" th:field="*{title}" placeholder="例：亡父名義の自宅土地建物の相続登記">
+            <span class="err" th:errors="*{title}"></span>
+        </label>
+
+        <div class="row-2">
+            <label><span>依頼者 <em>必須</em></span>
+                <input type="text" th:field="*{clientName}">
+                <span class="err" th:errors="*{clientName}"></span>
+            </label>
+            <label><span>担当者</span>
+                <select th:field="*{assigneeId}">
+                    <option value="">未割当</option>
+                    <option th:each="u : ${assignees}" th:value="${u.id}" th:text="${u.displayName} + '（' + ${u.role.label} + '）'"></option>
+                </select>
+            </label>
+        </div>
+
+        <div class="row-2">
+            <label><span>受任日 <em>必須</em></span>
+                <input type="date" th:field="*{receivedDate}">
+                <span class="err" th:errors="*{receivedDate}"></span>
+            </label>
+            <label id="knownDateField"><span>相続を知った日 <em>相続登記は必須</em></span>
+                <input type="date" th:field="*{inheritanceKnownDate}">
+                <small class="muted">ここから3年が相続登記の申請期限になります</small>
+                <span class="err" th:errors="*{inheritanceKnownDate}"></span>
+            </label>
+        </div>
+
+        <label><span>申請期限</span>
+            <input type="date" th:field="*{deadline}">
+            <small class="muted">相続登記で空欄の場合は「相続を知った日 + 3年」を自動設定します。決済日など事務所内の期限を入れることもできます。</small>
+        </label>
+
+        <label><span>メモ</span>
+            <textarea th:field="*{notes}" rows="4"></textarea>
+            <span class="err" th:errors="*{notes}"></span>
+        </label>
+
+        <div class="actions">
+            <button class="btn primary" th:text="${existing == null} ? '登録する' : '更新する'">登録する</button>
+        </div>
+    </form>
+</main>
+<script>
+    // 相続登記以外では「相続を知った日」を隠す
+    (function () {
+        const type = document.getElementById('caseType');
+        const field = document.getElementById('knownDateField');
+        const sync = () => { field.style.display = type.value === 'INHERITANCE' ? '' : 'none'; };
+        type.addEventListener('change', sync);
+        sync();
+    })();
+</script>
+</body>
+</html>

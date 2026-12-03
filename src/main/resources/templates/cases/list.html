@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="ja" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('案件一覧')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: header('cases')}"></header>
+<main class="container">
+    <div th:replace="~{fragments/layout :: flash}"></div>
+    <div class="page-head">
+        <h1>案件一覧 <small class="muted" th:text="${page.totalElements} + '件'"></small></h1>
+        <div class="actions">
+            <a class="btn" th:href="@{/cases/export.csv(keyword=${criteria.keyword}, caseType=${criteria.caseType}, status=${criteria.status}, assigneeId=${criteria.assigneeId}, activeOnly=${criteria.activeOnly})}">CSV出力</a>
+            <a class="btn primary" th:href="@{/cases/new}">＋ 新規登録</a>
+        </div>
+    </div>
+
+    <form class="filters" th:action="@{/cases}" method="get">
+        <input type="search" name="keyword" th:value="${criteria.keyword}" placeholder="件名・依頼者・案件番号">
+        <select name="caseType">
+            <option value="">種別：すべて</option>
+            <option th:each="t : ${caseTypes}" th:value="${t}" th:text="${t.label}" th:selected="${t == criteria.caseType}"></option>
+        </select>
+        <select name="status">
+            <option value="">ステータス：すべて</option>
+            <option th:each="s : ${statuses}" th:value="${s}" th:text="${s.label}" th:selected="${s == criteria.status}"></option>
+        </select>
+        <select name="assigneeId">
+            <option value="">担当：すべて</option>
+            <option th:each="u : ${assignees}" th:value="${u.id}" th:text="${u.displayName}" th:selected="${u.id == criteria.assigneeId}"></option>
+        </select>
+        <label class="check"><input type="checkbox" name="activeOnly" value="true" th:checked="${criteria.activeOnly}"> 完了を除く</label>
+        <button class="btn">検索</button>
+    </form>
+
+    <table class="table">
+        <thead><tr><th>申請期限</th><th>案件番号</th><th>件名 / 依頼者</th><th>種別</th><th>ステータス</th><th>書類</th><th>担当</th></tr></thead>
+        <tbody>
+        <tr th:if="${page.empty}"><td colspan="7" class="muted center">該当する案件はありません</td></tr>
+        <tr th:each="c : ${page.content}">
+            <td><th:block th:replace="~{fragments/layout :: deadline(${c}, ${today})}"></th:block></td>
+            <td class="mono" th:text="${c.caseNumber}"></td>
+            <td><a th:href="@{/cases/{id}(id=${c.id})}" th:text="${c.title}">件名</a>
+                <div class="muted small" th:text="${c.clientName}"></div></td>
+            <td th:text="${c.caseType.label}"></td>
+            <td><span th:replace="~{fragments/layout :: status(${c.status})}"></span></td>
+            <td><th:block th:replace="~{fragments/layout :: progress(${c})}"></th:block></td>
+            <td th:text="${c.assignee?.displayName}"></td>
+        </tr>
+        </tbody>
+    </table>
+
+    <nav class="pager" th:if="${page.totalPages > 1}">
+        <a th:if="${page.hasPrevious()}" th:href="@{/cases(keyword=${criteria.keyword}, caseType=${criteria.caseType}, status=${criteria.status}, assigneeId=${criteria.assigneeId}, activeOnly=${criteria.activeOnly}, page=${page.number - 1})}">← 前へ</a>
+        <span th:text="${page.number + 1} + ' / ' + ${page.totalPages}"></span>
+        <a th:if="${page.hasNext()}" th:href="@{/cases(keyword=${criteria.keyword}, caseType=${criteria.caseType}, status=${criteria.status}, assigneeId=${criteria.assigneeId}, activeOnly=${criteria.activeOnly}, page=${page.number + 1})}">次へ →</a>
+    </nav>
+</main>
+</body>
+</html>

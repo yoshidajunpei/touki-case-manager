@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="ja" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:fragment="head(title)">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title th:text="${title} + ' | 登記案件管理'">登記案件管理</title>
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+</head>
+<body>
+
+<header th:fragment="header(active)" class="topbar">
+    <div class="topbar-inner">
+        <a th:href="@{/}" class="brand">登記案件管理</a>
+        <nav class="nav">
+            <a th:href="@{/}" th:classappend="${active == 'dashboard'} ? 'active'">ダッシュボード</a>
+            <a th:href="@{/cases(activeOnly=true)}" th:classappend="${active == 'cases'} ? 'active'">案件一覧</a>
+            <a th:href="@{/cases/new}" th:classappend="${active == 'new'} ? 'active'">新規登録</a>
+        </nav>
+        <div class="user" sec:authorize="isAuthenticated()">
+            <span sec:authentication="name">user</span>
+            <span class="role" sec:authorize="hasRole('SCRIVENER')">司法書士</span>
+            <span class="role" sec:authorize="hasRole('CLERK')">事務員</span>
+            <form th:action="@{/logout}" method="post"><button class="link-btn">ログアウト</button></form>
+        </div>
+    </div>
+</header>
+
+<div th:fragment="flash">
+    <div class="flash ok" th:if="${message}" th:text="${message}"></div>
+    <div class="flash ng" th:if="${error}" th:text="${error}"></div>
+</div>
+
+<th:block th:fragment="deadline(c, today)">
+    <th:block th:with="level=${c.deadlineLevel(today)}, days=${c.daysUntilDeadline(today)}">
+        <span th:if="${c.deadline == null}" class="muted">—</span>
+        <span th:unless="${c.deadline == null}" class="deadline" th:classappend="${'lv-' + level.name().toLowerCase()}">
+            <span th:text="${#temporals.format(c.deadline, 'yyyy/MM/dd')}">2026/01/01</span>
+            <small th:if="${level.name() == 'OVERDUE'}" th:text="${-days} + '日超過'">超過</small>
+            <small th:if="${level.name() != 'OVERDUE' and level.name() != 'NONE'}" th:text="'あと' + ${days} + '日'">あと</small>
+        </span>
+    </th:block>
+</th:block>
+
+<span th:fragment="status(s)" class="status" th:classappend="${'st-' + s.name().toLowerCase()}" th:text="${s.label}">受任</span>
+
+<th:block th:fragment="progress(c)">
+    <div class="progress" th:title="${c.collectedPercent()} + '%'">
+        <div class="bar"><div class="fill" th:style="'width:' + ${c.collectedPercent()} + '%'"></div></div>
+        <small th:text="${c.documents.size() - c.remainingDocumentCount()} + '/' + ${c.documents.size()}">0/0</small>
+    </div>
+</th:block>
+
+</body>
+</html>

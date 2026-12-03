@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="ja" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('ダッシュボード')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: header('dashboard')}"></header>
+<main class="container">
+    <div th:replace="~{fragments/layout :: flash}"></div>
+    <div class="page-head">
+        <h1>ダッシュボード</h1>
+        <span class="muted" th:text="${#temporals.format(today, 'yyyy年M月d日')} + ' 時点'"></span>
+    </div>
+
+    <section class="kpis">
+        <a class="kpi danger" th:href="@{/cases(activeOnly=true)}">
+            <span class="kpi-label">期限超過</span>
+            <b th:text="${summary.overdueCount}">0</b>
+        </a>
+        <a class="kpi warn" th:href="@{/cases(activeOnly=true)}">
+            <span class="kpi-label">14日以内に期限</span>
+            <b th:text="${summary.urgentCount}">0</b>
+        </a>
+        <a class="kpi" th:href="@{/cases(activeOnly=true)}">
+            <span class="kpi-label">進行中の案件</span>
+            <b th:text="${summary.activeCount()}">0</b>
+        </a>
+    </section>
+
+    <section class="panel">
+        <h2>ステータス別件数</h2>
+        <div class="status-row">
+            <a th:each="e : ${summary.countsByStatus}" th:href="@{/cases(status=${e.key})}" class="status-cell">
+                <span th:replace="~{fragments/layout :: status(${e.key})}"></span>
+                <b th:text="${e.value}">0</b>
+            </a>
+        </div>
+    </section>
+
+    <section class="panel">
+        <h2>期限が30日以内の案件（申請前）</h2>
+        <p class="muted" th:if="${summary.approaching.isEmpty()}">期限が近い案件はありません。</p>
+        <table class="table" th:unless="${summary.approaching.isEmpty()}">
+            <thead><tr><th>申請期限</th><th>案件</th><th>種別</th><th>ステータス</th><th>書類</th><th>担当</th></tr></thead>
+            <tbody>
+            <tr th:each="c : ${summary.approaching}">
+                <td><th:block th:replace="~{fragments/layout :: deadline(${c}, ${today})}"></th:block></td>
+                <td><a th:href="@{/cases/{id}(id=${c.id})}" th:text="${c.title}">件名</a>
+                    <div class="muted small" th:text="${c.caseNumber} + '　' + ${c.clientName}"></div></td>
+                <td th:text="${c.caseType.label}"></td>
+                <td><span th:replace="~{fragments/layout :: status(${c.status})}"></span></td>
+                <td><th:block th:replace="~{fragments/layout :: progress(${c})}"></th:block></td>
+                <td th:text="${c.assignee?.displayName}"></td>
+            </tr>
+            </tbody>
+        </table>
+    </section>
+</main>
+</body>
+</html>

@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="ja" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('ログイン')}"></head>
+<body class="login-body">
+<main class="login-card">
+    <h1>登記案件管理</h1>
+    <p class="muted">司法書士事務所向け 案件・期限管理システム</p>
+
+    <div class="flash ng" th:if="${param.error}">ユーザー名またはパスワードが違います</div>
+    <div class="flash ok" th:if="${param.logout}">ログアウトしました</div>
+
+    <form th:action="@{/login}" method="post" class="stack">
+        <label>ユーザー名<input type="text" name="username" autofocus required></label>
+        <label>パスワード<input type="password" name="password" required></label>
+        <button class="btn primary">ログイン</button>
+    </form>
+
+    <div class="demo-note">
+        <strong>デモ用アカウント</strong>
+        <table>
+            <tr><td>司法書士</td><td><code>shihoshoshi</code> / <code>password</code></td></tr>
+            <tr><td>事務員</td><td><code>jimuin</code> / <code>password</code></td></tr>
+        </table>
+        <small>表示されている人名・会社名はすべて架空のものです。</small>
+    </div>
+</main>
+</body>
+</html>
