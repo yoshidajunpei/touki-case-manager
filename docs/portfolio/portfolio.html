@@ -1,0 +1,275 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<title>登記案件・期限管理システム | 作品紹介</title>
+<style>
+  @page { size: 297mm 210mm; margin: 0; }
+  :root {
+    --ink: #17203a; --sub: #4f5a70; --mute: #8b93a5; --line: #e1e6ef;
+    --bg: #f4f6fa; --accent: #2457c5; --accent-soft: #e8eefb;
+    --danger: #c62f2f; --ok: #1d7a4f;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { background: #888; }
+  body { font-family: "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Noto Sans JP", sans-serif; color: var(--ink);
+         -webkit-print-color-adjust: exact; print-color-adjust: exact; line-height: 1.65; }
+  .page { width: 297mm; height: 210mm; background: #fff; isolation: isolate; position: relative; overflow: hidden;
+          padding: 16mm 18mm 14mm; page-break-after: always; display: flex; flex-direction: column; }
+  @media screen { .page { margin: 10mm auto; box-shadow: 0 4px 20px rgba(0,0,0,.25); } }
+  .page:last-child { page-break-after: auto; }
+
+  .head { display: flex; align-items: baseline; gap: 14px; margin-bottom: 9mm; }
+  .head .no { font-weight: 800; font-size: 13px; color: var(--accent); letter-spacing: .12em; }
+  .head h2 { font-size: 25px; font-weight: 800; letter-spacing: .01em; }
+  .head p { margin-left: auto; color: var(--mute); font-size: 11px; }
+  .foot { position: absolute; left: 18mm; right: 18mm; bottom: 7mm; display: flex; justify-content: space-between;
+          font-size: 9.5px; color: var(--mute); border-top: 1px solid var(--line); padding-top: 2.5mm; }
+
+  .shot { border: 1px solid var(--line); border-radius: 8px; overflow: hidden; box-shadow: 0 6px 18px rgba(23,32,58,.12); background: #fff; }
+  .shot img { display: block; width: 100%; }
+  .cap { font-size: 11px; color: var(--sub); margin-top: 6px; }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 9mm; flex: 1; min-height: 0; }
+  .card { border: 1px solid var(--line); border-radius: 10px; padding: 5mm 6mm; background: #fff; }
+  .card h3 { font-size: 15px; margin-bottom: 4px; display: flex; align-items: center; gap: 8px; }
+  .card p, .card li { font-size: 12px; color: var(--sub); }
+  .tag { display: inline-block; font-size: 11px; font-weight: 700; padding: 3px 10px; border-radius: 99px;
+         background: var(--accent-soft); color: var(--accent); margin: 0 5px 5px 0; }
+  .badge { display: inline-grid; place-items: center; width: 22px; height: 22px; border-radius: 6px; background: var(--accent);
+           color: #fff; font-size: 12px; font-weight: 800; flex-shrink: 0; }
+  ul.dots { list-style: none; }
+  ul.dots li { position: relative; padding-left: 14px; margin: 3px 0; }
+  ul.dots li::before { content: ""; position: absolute; left: 2px; top: .7em; width: 6px; height: 6px; border-radius: 2px; background: var(--accent); }
+  b.em { color: var(--ink); }
+
+  /* cover */
+  .cover { padding: 0; flex-direction: row; background: linear-gradient(135deg, #17203a 0%, #24386b 100%); color: #fff; }
+  .cover .left { width: 44%; padding: 20mm 10mm 16mm 18mm; display: flex; flex-direction: column; }
+  .cover .kicker { font-size: 12px; letter-spacing: .14em; color: #a9b8e0; font-weight: 700; }
+  .cover h1 { font-size: 38px; line-height: 1.3; font-weight: 800; margin: 6mm 0 5mm; }
+  .cover .lead { font-size: 13.5px; color: #d6def3; line-height: 1.85; }
+  .cover .tags { margin-top: 8mm; }
+  .cover .tag { background: rgba(255,255,255,.14); color: #fff; }
+  .cover .author { margin-top: auto; font-size: 12px; color: #c7d1ec; line-height: 1.8; }
+  .cover .author b { color: #fff; font-size: 15px; }
+  .cover .right { flex: 1; display: flex; align-items: center; padding-right: 0; }
+  .cover .right .shot { border: 0; border-radius: 10px 0 0 10px; box-shadow: -10px 14px 40px rgba(0,0,0,.4); width: 100%; }
+
+  /* problem/solution */
+  .ps { display: grid; grid-template-columns: 1fr 34px 1fr; gap: 0 6mm; align-items: stretch; }
+  .ps .col h3 { font-size: 13px; letter-spacing: .1em; margin-bottom: 4mm; }
+  .ps .prob h3 { color: var(--danger); }
+  .ps .sol h3 { color: var(--ok); }
+  .ps .row { border-radius: 10px; padding: 4.5mm 6mm; margin-bottom: 4mm; font-size: 13px; min-height: 22mm; display: flex; flex-direction: column; justify-content: center; }
+  .ps .prob .row { background: #fdf0f0; }
+  .ps .sol .row { background: #edf7f1; }
+  .ps .row small { display: block; color: var(--sub); font-size: 11.5px; margin-top: 2px; }
+  .ps .arrow { display: flex; flex-direction: column; justify-content: flex-start; padding-top: 11mm; gap: 4mm; }
+  .ps .arrow span { height: 22mm; display: grid; place-items: center; color: var(--mute); font-size: 22px; }
+  .callout { background: var(--accent-soft); border-radius: 10px; padding: 4mm 6mm; font-size: 12.5px; color: var(--ink); margin-bottom: 7mm; }
+
+  table.tech { width: 100%; border-collapse: collapse; font-size: 12px; }
+  table.tech th { text-align: left; width: 30mm; color: var(--sub); font-weight: 700; padding: 2.2mm 0; border-bottom: 1px solid var(--line); vertical-align: top; }
+  table.tech td { padding: 2.2mm 0; border-bottom: 1px solid var(--line); }
+
+  .flow { display: flex; gap: 3mm; align-items: center; margin: 2mm 0 5mm; flex-wrap: wrap; }
+  .flow span { font-size: 11px; font-weight: 700; padding: 3px 9px; border-radius: 6px; background: var(--bg); border: 1px solid var(--line); }
+  .flow i { color: var(--mute); font-style: normal; font-size: 12px; }
+
+  .big-link { font-size: 14.5px; font-weight: 800; color: var(--accent); word-break: break-all; }
+</style>
+</head>
+<body>
+
+<!-- 1. 表紙 -->
+<section class="page cover">
+  <div class="left">
+    <div class="kicker">PORTFOLIO ／ WEB APPLICATION</div>
+    <h1>登記案件・<br>期限管理システム</h1>
+    <p class="lead">
+      司法書士事務所向けに、登記案件の<b>進捗・申請期限・必要書類</b>をひとつの画面で管理するWebアプリケーションです。
+      2024年4月に義務化された相続登記の「3年以内の申請期限」を自動で計算し、期限切れや書類の取りこぼしを防ぎます。
+    </p>
+    <div class="tags">
+      <span class="tag">Java 21</span><span class="tag">Spring Boot 3.5</span><span class="tag">PostgreSQL 17</span>
+      <span class="tag">Spring Security</span><span class="tag">Thymeleaf</span><span class="tag">Flyway</span>
+      <span class="tag">Testcontainers</span><span class="tag">Docker</span><span class="tag">GitHub Actions</span>
+    </div>
+    <div class="author">
+      <b>吉田 純平</b>　バックエンドエンジニア（Java / Spring Boot）<br>
+      ソースコード：github.com/yoshidajunpei/touki-case-manager
+    </div>
+  </div>
+  <div class="right">
+    <div class="shot"><img src="img/web/dashboard.jpg" alt="ダッシュボード"></div>
+  </div>
+</section>
+
+<!-- 2. 背景と課題 -->
+<section class="page">
+  <div class="head"><span class="no">01</span><h2>作った背景と、解決する課題</h2></div>
+  <div class="callout">
+    2024年4月1日から相続登記が義務化され、相続を知った日から<b>3年以内</b>の申請が必要になりました。
+    一方で、案件管理を<b>Excelの台帳</b>で行っている事務所はまだ多くあります。
+    作者自身が司法書士法人で登記業務の補助をしていた経験から、現場で起きがちな課題を洗い出し、システムで解決しました。
+  </div>
+  <div class="ps">
+    <div class="col prob">
+      <h3>現場の課題</h3>
+      <div class="row"><b>期限が近い案件に気づくのが遅れる</b><small>台帳を毎回見返さないと、どれが急ぎなのかわからない</small></div>
+      <div class="row"><b>書類の回収状況が担当者の頭の中にしかない</b><small>戸籍や印鑑証明など、種別ごとに必要な書類が多く、抜け漏れが起きる</small></div>
+      <div class="row"><b>誰がいつ進めたのかわからない</b><small>ステータスの変更が記録に残らず、引き継ぎや確認に時間がかかる</small></div>
+    </div>
+    <div class="arrow"><span>→</span><span>→</span><span>→</span></div>
+    <div class="col sol">
+      <h3>このシステムでの解決</h3>
+      <div class="row"><b>申請期限の自動計算と、ダッシュボードでの見える化</b><small>相続登記は「知った日＋3年」を自動設定。期限超過・14日以内を件数と色で表示</small></div>
+      <div class="row"><b>登記種別ごとの必要書類チェックリスト</b><small>案件登録時に自動作成。回収済みをワンクリックで記録し、回収率を一覧で確認</small></div>
+      <div class="row"><b>ステータス変更履歴と業務ルールのチェック</b><small>変更者・日時を自動記録。書類が揃うまで「申請済」には進めない</small></div>
+    </div>
+  </div>
+  <div class="foot"><span>登記案件・期限管理システム</span><span>2</span></div>
+</section>
+
+<!-- 3. 主な機能 -->
+<section class="page">
+  <div class="head"><span class="no">02</span><h2>主な機能</h2><p>※画面の人名・会社名はすべて架空のデモデータです</p></div>
+  <div class="grid2" style="grid-template-columns: 1.25fr 1fr;">
+    <div>
+      <div class="shot"><img src="img/web/cases.jpg" alt="案件一覧"></div>
+      <div class="cap">案件一覧：期限の近い順に表示。期限超過は赤、14日以内は「あと◯日」で強調し、書類の回収率もひと目でわかる</div>
+    </div>
+    <div style="display:flex; flex-direction:column; gap:3.5mm;">
+      <div class="card"><h3><span class="badge">1</span>ダッシュボード</h3><p>期限超過・14日以内の件数、ステータス別件数、30日以内に期限が来る案件を一覧表示</p></div>
+      <div class="card"><h3><span class="badge">2</span>案件の検索・CSV出力</h3><p>キーワード、種別、ステータス、担当者で絞り込み。検索結果はExcelでそのまま開けるCSVで出力</p></div>
+      <div class="card"><h3><span class="badge">3</span>必要書類チェックリスト</h3><p>相続・売買・抵当権抹消／設定・会社設立・役員変更の6種別で、必要書類を自動生成</p></div>
+      <div class="card"><h3><span class="badge">4</span>ステータス管理と履歴</h3><p>受任 → 書類収集中 → 申請準備中 → 申請済 → 完了。変更者と日時を履歴に保存</p></div>
+      <div class="card"><h3><span class="badge">5</span>ログインと権限管理</h3><p>司法書士・事務員の2ロール。案件の削除は司法書士だけが行える</p></div>
+    </div>
+  </div>
+  <div class="foot"><span>登記案件・期限管理システム</span><span>3</span></div>
+</section>
+
+<!-- 4. 業務ルール -->
+<section class="page">
+  <div class="head"><span class="no">03</span><h2>業務ルールをシステムで守る</h2></div>
+  <div class="grid2" style="grid-template-columns: 1.6fr 1fr;">
+    <div style="display:flex; flex-direction:column; gap:5mm;">
+      <div>
+        <div class="shot"><img src="img/web/rule.jpg" alt="申請済への変更をブロック"></div>
+        <div class="cap">必要書類が1件でも未回収のまま「申請済」を押すと、変更を止めて未回収の件数を表示する</div>
+      </div>
+    </div>
+    <div style="display:flex; flex-direction:column; gap:4mm;">
+      <div class="card">
+        <h3>申請期限の自動計算</h3>
+        <p>相続登記は「相続を知った日」を入力するだけで、<b class="em">3年後の申請期限</b>を自動で設定。決済日など事務所内の期限を手入力で優先することもできる。</p>
+      </div>
+      <div class="card">
+        <h3>期限の緊急度を4段階で判定</h3>
+        <p>期限超過／14日以内／30日以内／余裕あり。<b class="em">申請済・完了の案件は対象外</b>にし、本当に対応が必要な案件だけを目立たせる。</p>
+      </div>
+      <div class="card">
+        <h3>書類が揃うまで「申請済」にできない</h3>
+        <p>申請前のステータス同士は自由に行き来できるが、申請済以降へ進むときだけ書類の回収状況をチェックする。</p>
+      </div>
+      <div class="card">
+        <h3>入力チェック</h3>
+        <p>相続登記なのに「相続を知った日」が未入力の場合は、理由つきでエラー表示（期限が計算できないため）。</p>
+      </div>
+    </div>
+  </div>
+  <div class="foot"><span>登記案件・期限管理システム</span><span>4</span></div>
+</section>
+
+<!-- 5. 画面 -->
+<section class="page">
+  <div class="head"><span class="no">04</span><h2>案件詳細・登録画面</h2></div>
+  <div class="grid2" style="grid-template-columns: 1.75fr 1fr; align-items:start;">
+    <div>
+      <div class="shot"><img src="img/web/detail.jpg" alt="案件詳細"></div>
+      <div class="cap">案件詳細：基本情報、自動計算された申請期限、ステータスの切り替えと変更履歴、必要書類チェックリストを1画面に集約</div>
+    </div>
+    <div>
+      <div class="shot"><img src="img/web/form.jpg" alt="登録画面"></div>
+      <div class="cap">新規登録：種別を選ぶと、相続登記の場合だけ「相続を知った日」の入力欄を表示</div>
+    </div>
+  </div>
+  <div class="foot"><span>登記案件・期限管理システム</span><span>5</span></div>
+</section>
+
+<!-- 6. 技術構成と設計 -->
+<section class="page">
+  <div class="head"><span class="no">05</span><h2>技術構成と設計の工夫</h2></div>
+  <div class="grid2" style="grid-template-columns: 1fr 1.15fr;">
+    <div>
+      <table class="tech">
+        <tr><th>言語</th><td>Java 21</td></tr>
+        <tr><th>フレームワーク</th><td>Spring Boot 3.5（Spring MVC / Spring Data JPA / Spring Security / Bean Validation）</td></tr>
+        <tr><th>画面</th><td>Thymeleaf、CSS（フレームワーク不使用、スマホ表示対応）</td></tr>
+        <tr><th>DB</th><td>PostgreSQL 17、Flyway によるマイグレーション管理</td></tr>
+        <tr><th>テスト</th><td>JUnit 5、AssertJ、MockMvc、Spring Security Test、Testcontainers（本番と同じ PostgreSQL で実行）</td></tr>
+        <tr><th>インフラ・CI</th><td>Docker / Docker Compose、GitHub Actions（push のたびに自動テスト）</td></tr>
+      </table>
+      <div style="margin-top:6mm; font-size:12px; color:var(--sub); font-weight:700;">処理の流れ（レイヤー構成）</div>
+      <div class="flow">
+        <span>画面（Thymeleaf）</span><i>→</i><span>Controller</span><i>→</i><span>Service</span><i>→</i><span>Domain（業務ルール）</span><i>→</i><span>Repository</span><i>→</i><span>PostgreSQL</span>
+      </div>
+    </div>
+    <div style="display:flex; flex-direction:column; gap:3.5mm;">
+      <div class="card"><h3>業務ルールをドメインモデルに集約</h3><p>期限計算・緊急度判定・申請済ガードを案件エンティティに持たせ、画面や Controller にルールを散らさない。変更は1か所で済み、単体テストもしやすい。</p></div>
+      <div class="card"><h3>「今日」に依存する処理をテスト可能に</h3><p>日付はすべて注入した Clock から取得。テストでは日付を固定して、期限まで「あと◯日」の判定を検証している。</p></div>
+      <div class="card"><h3>N+1 問題の対策</h3><p>一覧では担当者を EntityGraph で同時取得し、書類はバッチフェッチで IN 句にまとめて読み込む。</p></div>
+      <div class="card"><h3>同時更新・セキュリティ</h3><p>楽観ロック（@Version）で上書きを防止。CSRF 対策、パスワードの BCrypt ハッシュ化、URL 単位の権限制御を実装。</p></div>
+      <div class="card"><h3>テスト 19 件・CI で常に検証</h3><p>業務ルールの単体テストと、画面・権限・CSV のテストを用意。テスト名を日本語にして仕様書としても読めるようにした。</p></div>
+    </div>
+  </div>
+  <div class="foot"><span>登記案件・期限管理システム</span><span>6</span></div>
+</section>
+
+<!-- 7. 担当範囲・プロフィール -->
+<section class="page">
+  <div class="head"><span class="no">06</span><h2>担当範囲と、お手伝いできること</h2></div>
+  <div class="grid2">
+    <div style="display:flex; flex-direction:column; gap:5mm;">
+      <div class="card">
+        <h3>担当範囲（個人開発）</h3>
+        <ul class="dots">
+          <li>課題の整理と要件定義（登記業務の実務経験をもとに作成）</li>
+          <li>DB設計、画面設計、業務ルールの設計</li>
+          <li>実装（バックエンド・画面）とテストコードの作成</li>
+          <li>Docker による環境構築、GitHub Actions による CI 構築</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3>今後の拡張予定</h3>
+        <ul class="dots">
+          <li>Excel の案件台帳からの一括取り込み（エラー行のレポート出力）</li>
+          <li>100万件規模のデータでの性能検証と SQL チューニング</li>
+          <li>期限が近い案件のメール通知、クラウドへのデプロイ</li>
+        </ul>
+      </div>
+    </div>
+    <div style="display:flex; flex-direction:column; gap:5mm;">
+      <div class="card">
+        <h3>このような開発をお手伝いできます</h3>
+        <ul class="dots">
+          <li>Java / Spring Boot での業務システム・Web API の開発、機能追加</li>
+          <li>Excel や紙で管理している業務の Web システム化</li>
+          <li>PostgreSQL のテーブル設計、遅い SQL の調査と改善</li>
+          <li>既存システムの改修・リプレイス、要件があいまいな段階からの整理</li>
+        </ul>
+      </div>
+      <div class="card" style="background:var(--bg); border-color:transparent;">
+        <h3>ソースコード（GitHub）</h3>
+        <div class="big-link">https://github.com/yoshidajunpei/touki-case-manager</div>
+        <p style="margin-top:3mm;">README に起動手順、設計の説明、画面キャプチャを掲載しています。<br>
+        経歴：司法書士法人・法律出版社・会計システム会社・商工会での実務を経て、2022年にエンジニアへ転身。</p>
+      </div>
+    </div>
+  </div>
+  <div class="foot"><span>登記案件・期限管理システム</span><span>7</span></div>
+</section>
+
+</body>
+</html>
