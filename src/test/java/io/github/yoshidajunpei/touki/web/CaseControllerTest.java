@@ -91,6 +91,42 @@ class CaseControllerTest {
 
     @Test
     @WithMockUser(username = "jimuin", roles = "CLERK")
+    void 編集では種別が送信されなくても更新できる() throws Exception {
+        // 編集画面の種別プルダウンは disabled のため、ブラウザは caseType を送信しない
+        CaseFile target = caseRepository.findAll().stream()
+                .filter(c -> c.getCaseType() == io.github.yoshidajunpei.touki.domain.CaseType.SALE)
+                .findFirst().orElseThrow();
+        mvc.perform(post("/cases/{id}", target.getId()).with(csrf())
+                        .param("title", "件名を変更")
+                        .param("clientName", target.getClientName())
+                        .param("receivedDate", target.getReceivedDate().toString()))
+                .andExpect(status().is3xxRedirection())
+                .andExpect(redirectedUrl("/cases/" + target.getId()));
+
+        CaseFile updated = caseRepository.findById(target.getId()).orElseThrow();
+        assertThat(updated.getTitle()).isEqualTo("件名を変更");
+        assertThat(updated.getCaseType()).isEqualTo(io.github.yoshidajunpei.touki.domain.CaseType.SALE);
+    }
+
+    @Test
+    @WithMockUser(username = "jimuin", roles = "CLERK")
+    void 編集で種別を書き換えて送信しても種別は変わらない() throws Exception {
+        CaseFile target = caseRepository.findAll().stream()
+                .filter(c -> c.getCaseType() == io.github.yoshidajunpei.touki.domain.CaseType.SALE)
+                .findFirst().orElseThrow();
+        mvc.perform(post("/cases/{id}", target.getId()).with(csrf())
+                        .param("caseType", "MORTGAGE_SET")
+                        .param("title", target.getTitle())
+                        .param("clientName", target.getClientName())
+                        .param("receivedDate", target.getReceivedDate().toString()))
+                .andExpect(status().is3xxRedirection());
+
+        assertThat(caseRepository.findById(target.getId()).orElseThrow().getCaseType())
+                .isEqualTo(io.github.yoshidajunpei.touki.domain.CaseType.SALE);
+    }
+
+    @Test
+    @WithMockUser(username = "jimuin", roles = "CLERK")
     void 事務員は案件を削除できない() throws Exception {
         Long id = caseRepository.findAll().get(0).getId();
         mvc.perform(post("/cases/{id}/delete", id).with(csrf()))

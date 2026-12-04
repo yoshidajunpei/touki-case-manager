@@ -18,6 +18,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
+import org.springframework.validation.beanvalidation.SpringValidatorAdapter;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
@@ -28,9 +29,11 @@ public class CaseController {
     private static final int PAGE_SIZE = 20;
 
     private final CaseService caseService;
+    private final SpringValidatorAdapter validator;
 
-    public CaseController(CaseService caseService) {
+    public CaseController(CaseService caseService, jakarta.validation.Validator validator) {
         this.caseService = caseService;
+        this.validator = new SpringValidatorAdapter(validator);
     }
 
     @ModelAttribute("caseTypes")
@@ -109,11 +112,13 @@ public class CaseController {
     }
 
     @PostMapping("/{id}")
-    public String update(@PathVariable Long id, @Valid @ModelAttribute("form") CaseForm form,
+    public String update(@PathVariable Long id, @ModelAttribute("form") CaseForm form,
                          BindingResult result, Model model, RedirectAttributes ra) {
         CaseFile existing = caseService.get(id);
-        // 種別は登録後に変更できない
+        // 種別は登録後に変更できない。画面の種別プルダウンは disabled で送信されないため、
+        // 登録済みの種別を補ってから入力チェックする（@Valid だと補う前にチェックされてしまう）
         form.setCaseType(existing.getCaseType());
+        validator.validate(form, result);
         validateInheritance(form, result);
         if (result.hasErrors()) {
             return showForm(model, form, existing);

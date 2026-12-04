@@ -16,6 +16,7 @@
                 <option th:each="t : ${caseTypes}" th:value="${t}" th:text="${t.label}"></option>
             </select>
             <small class="muted" th:if="${existing == null}">種別に応じて必要書類チェックリストが自動で作成されます（登録後は変更できません）</small>
+            <small class="muted" th:if="${existing != null}">種別は登録後に変更できません（必要書類チェックリストが種別ごとに作られているため）</small>
             <span class="err" th:errors="*{caseType}"></span>
         </label>
 
